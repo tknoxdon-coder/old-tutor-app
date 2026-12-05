@@ -1,0 +1,772 @@
+{
+  "version": 3,
+  "theme": "dark",
+  "activeBatchId": "batch_c9_cbse",
+  "activeTab": "backup",
+  "selectedMonth": "2026-11",
+  "batches": [
+    {
+      "id": "batch_c9_cbse",
+      "name": "Class 9 CBSE",
+      "board": "CBSE (NCERT 2026–27)",
+      "schedule": "Sat & Sun · 2.5h each (5h/wk)",
+      "termStyle": "Monthly",
+      "accent": "#6366f1",
+      "prepLabel": "Master Copy",
+      "timerPresets": [
+        {
+          "label": "Maths Block (80m)",
+          "mins": 80
+        },
+        {
+          "label": "Break (10m)",
+          "mins": 10
+        },
+        {
+          "label": "Science Block (60m)",
+          "mins": 60
+        },
+        {
+          "label": "Mini-Test (30m)",
+          "mins": 30
+        }
+      ],
+      "checklist": [
+        {
+          "id": "chk_vpfjl6i",
+          "text": "Buy Ganita Manjari Parts 1 & 2 from College Street",
+          "done": false
+        },
+        {
+          "id": "chk_d59mj1o",
+          "text": "Confirm with parents whether Class 9 Science (Exploration) is included",
+          "done": false
+        },
+        {
+          "id": "chk_3x36lp7",
+          "text": "Start Master Copy: Ch 1 Orienting Yourself (Coordinates)",
+          "done": false
+        },
+        {
+          "id": "chk_y3mc2ft",
+          "text": "Set actual student names & monthly fee rates in Students tab",
+          "done": false
+        }
+      ],
+      "subjects": [
+        {
+          "id": "sub_c9_maths",
+          "name": "Maths",
+          "book": "Ganita Manjari (Parts I & II)",
+          "hidden": false,
+          "prepLabel": "Master Copy",
+          "chapters": [
+            {
+              "id": "ch_zw64hto",
+              "title": "1. Orienting Yourself: The Use of Coordinates",
+              "tag": "Apr · Part I",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_y3ev4is",
+              "title": "2. Introduction to Linear Polynomials",
+              "tag": "Apr · Part I",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_f074x60",
+              "title": "3. The World of Numbers",
+              "tag": "May · Part I",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_frghp38",
+              "title": "4. Exploring Algebraic Identities",
+              "tag": "Jun · Part I",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_j48210n",
+              "title": "5. I’m Up and Down, and Round and Round (Circles)",
+              "tag": "Jul · Part I",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_ygb5orm",
+              "title": "6. Measuring Space: Perimeter and Area",
+              "tag": "Jul · Part I",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_cnv7fpo",
+              "title": "7. The Mathematics of Maybe: Probability",
+              "tag": "Aug · Part I",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_uw66mhw",
+              "title": "8. Predicting What Comes Next: Sequences & Progressions",
+              "tag": "Aug · Part I",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_xsob2au",
+              "title": "9. Propositions and their Converses",
+              "tag": "Oct · Part II",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_am2wnrd",
+              "title": "10. How Quantities Combine: Understanding Data",
+              "tag": "Oct · Part II",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_fk46o3f",
+              "title": "11. The World of Algorithms",
+              "tag": "Nov · Part II",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_721qksx",
+              "title": "12. Quadrilaterals",
+              "tag": "Nov · Part II",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_helsu9y",
+              "title": "13. Two Variables, One Line",
+              "tag": "Dec · Part II",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_6aldjlg",
+              "title": "14. Math of Space: Surface Area and Volume",
+              "tag": "Dec · Part II",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            }
+          ]
+        },
+        {
+          "id": "sub_c9_sci",
+          "name": "Science",
+          "book": "Exploration (NCERT 2026–27)",
+          "hidden": false,
+          "prepLabel": "Keywords/Formulas",
+          "chapters": [
+            {
+              "id": "ch_4bf43p8",
+              "title": "1. Exploration: Entering the World of Secondary Science",
+              "tag": "Apr · Skills",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_knq38c4",
+              "title": "2. Cell: The Building Block of Life",
+              "tag": "Apr · Bio (Unit I)",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_6l6rshu",
+              "title": "3. Tissues in Action",
+              "tag": "May · Bio (Unit I)",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_25selqs",
+              "title": "4. Describing Motion Around Us",
+              "tag": "May–Jun · Phys (Unit III)",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_k8tnm2j",
+              "title": "5. Exploring Mixtures and their Separation",
+              "tag": "Jun · Chem (Unit II)",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_0hmblly",
+              "title": "6. How Forces Affect Motion",
+              "tag": "Jul · Phys (Unit III)",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_3nglqnr",
+              "title": "7. Work, Energy and Simple Machines",
+              "tag": "Jul–Aug · Phys (Unit III)",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_febvwdg",
+              "title": "8. Journey Inside the Atom",
+              "tag": "Aug · Chem (Unit II)",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_5xlgdew",
+              "title": "9. Atomic Foundations of Matter",
+              "tag": "Oct · Chem (Unit II)",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_rlfk309",
+              "title": "10. Sound Waves: Characteristics & Applications",
+              "tag": "Oct–Nov · Phys (Unit III)",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_d98zsz8",
+              "title": "11. Reproduction: How Life Continues",
+              "tag": "Nov · Bio (Unit I)",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_bnub8fi",
+              "title": "12. Patterns in Life: Diversity & Classification",
+              "tag": "Dec · Bio (Unit I)",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_vbcw37v",
+              "title": "13. Earth as a System: Energy, Matter and Life",
+              "tag": "Dec · Earth (Unit IV)",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "students": [
+        {
+          "id": "stu_47i34xf",
+          "name": "Student 1 (Edit Name)",
+          "fee": 1500,
+          "note": "Class 9 CBSE",
+          "payments": {}
+        },
+        {
+          "id": "stu_8onf24h",
+          "name": "Student 2 (Edit Name)",
+          "fee": 1500,
+          "note": "Class 9 CBSE",
+          "payments": {}
+        }
+      ],
+      "attendance": [],
+      "exams": []
+    },
+    {
+      "id": "batch_c7_wbbse",
+      "name": "Class 7 WBBSE",
+      "board": "WBBSE (English Medium)",
+      "schedule": "3 days/wk · 2h each (6h/wk)",
+      "termStyle": "Summative",
+      "accent": "#10b981",
+      "prepLabel": "Tricky Sums",
+      "timerPresets": [
+        {
+          "label": "Core Lesson (80m)",
+          "mins": 80
+        },
+        {
+          "label": "Break (5m)",
+          "mins": 5
+        },
+        {
+          "label": "Practice / Check (35m)",
+          "mins": 35
+        },
+        {
+          "label": "Weekly Test (30m)",
+          "mins": 30
+        }
+      ],
+      "checklist": [
+        {
+          "id": "chk_nmgxia1",
+          "text": "Check which chapters school has completed so far",
+          "done": false
+        },
+        {
+          "id": "chk_o50p7ni",
+          "text": "Start thin Tricky Sums copy for Ganit Prabha word problems",
+          "done": false
+        },
+        {
+          "id": "chk_sfj12n9",
+          "text": "Keep blank outline maps ready for Amader Prithibi",
+          "done": false
+        }
+      ],
+      "subjects": [
+        {
+          "id": "sub_c7_maths",
+          "name": "Maths",
+          "book": "Ganit Prabha",
+          "hidden": false,
+          "prepLabel": "Tricky Sums",
+          "chapters": [
+            {
+              "id": "ch_tvrrh9x",
+              "title": "1. Revision of Previous Lessons",
+              "tag": "1st Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_vhi48w5",
+              "title": "2. Ratio",
+              "tag": "1st Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_2wbj0w6",
+              "title": "3. Proportion",
+              "tag": "1st Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_b43gc3b",
+              "title": "4. Operations on Integers",
+              "tag": "1st Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_62fhayg",
+              "title": "5. Concept of Exponents (Indices)",
+              "tag": "1st Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_dv8pcms",
+              "title": "6. Algebraic Processes",
+              "tag": "1st Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_du1q3vm",
+              "title": "7. Drawing Specific Angles with Compass",
+              "tag": "1st Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_1cnpa0k",
+              "title": "8. Construction of Triangles",
+              "tag": "1st Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_52o4czn",
+              "title": "9. Concept of Congruence",
+              "tag": "1st Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_vcoz1ul",
+              "title": "10. Approximate Values",
+              "tag": "2nd Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_ypw4zjc",
+              "title": "11. Square Roots of Fractions",
+              "tag": "2nd Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_ya4vll4",
+              "title": "12. Algebraic Formulae",
+              "tag": "2nd Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_ytzwthp",
+              "title": "13. Parallel Lines & Transversals",
+              "tag": "2nd Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_wpicb0q",
+              "title": "14. Properties of Triangles",
+              "tag": "2nd Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_va44xjj",
+              "title": "15. Time and Distance",
+              "tag": "2nd Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_fv33m6k",
+              "title": "16. Double Bar Graphs",
+              "tag": "2nd Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_erme392",
+              "title": "17. Area of Rectangle & Square",
+              "tag": "2nd Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_ounhhzj",
+              "title": "18. Symmetry",
+              "tag": "3rd Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_drixeu8",
+              "title": "19. Factorisation",
+              "tag": "3rd Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_mfkd8cg",
+              "title": "20. Classification of Quadrilaterals",
+              "tag": "3rd Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_sssi043",
+              "title": "21. Construction of Quadrilaterals",
+              "tag": "3rd Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_3g3cjim",
+              "title": "22. Framing & Solving Equations",
+              "tag": "3rd Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_u21rblx",
+              "title": "23. Rotational Symmetry",
+              "tag": "3rd Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_grxjavi",
+              "title": "24. Miscellaneous Revision",
+              "tag": "3rd Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            }
+          ]
+        },
+        {
+          "id": "sub_c7_sci",
+          "name": "Science",
+          "book": "Paribesh O Bigyan",
+          "hidden": false,
+          "prepLabel": "Book Underlined",
+          "chapters": [
+            {
+              "id": "ch_b6rxjim",
+              "title": "1.1 Heat",
+              "tag": "1st Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_dg2axeb",
+              "title": "2. Time and Motion",
+              "tag": "1st Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_ua68tji",
+              "title": "3. Atoms, Molecules & Chemical Reactions",
+              "tag": "1st Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_nuf61k8",
+              "title": "5. Human Food",
+              "tag": "1st Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_zxzm1qz",
+              "title": "1.2 Light",
+              "tag": "2nd Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_0ddmpjb",
+              "title": "1.3 Magnet",
+              "tag": "2nd Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_2l80rwz",
+              "title": "4. Role of Substances in Environment",
+              "tag": "2nd Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_apfi560",
+              "title": "6. Environment & Living World",
+              "tag": "2nd Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_pi3w6od",
+              "title": "1.4 Electricity",
+              "tag": "3rd Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_905quqt",
+              "title": "1.5 Environment-Friendly Energy",
+              "tag": "3rd Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_8k4xd6f",
+              "title": "7. Crisis of Environment & Conservation",
+              "tag": "3rd Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_wjs613v",
+              "title": "8. Environment & Public Health",
+              "tag": "3rd Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            }
+          ]
+        },
+        {
+          "id": "sub_c7_geo",
+          "name": "Geography",
+          "book": "Amader Prithibi",
+          "hidden": false,
+          "prepLabel": "Map Ready",
+          "chapters": [
+            {
+              "id": "ch_ykkhpc0",
+              "title": "1. Revolution of the Earth",
+              "tag": "1st Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_0c3hpr2",
+              "title": "2. Location on Earth’s Surface",
+              "tag": "1st Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_mwkbq3o",
+              "title": "3. Air Pressure",
+              "tag": "1st Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_k1cgv7i",
+              "title": "9. Continent of Asia",
+              "tag": "1st Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_43g3fiu",
+              "title": "4. Landforms",
+              "tag": "2nd Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_twpk7mo",
+              "title": "5. Rivers",
+              "tag": "2nd Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_87titkf",
+              "title": "6. Rocks and Soil",
+              "tag": "2nd Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_5svr276",
+              "title": "10. Continent of Africa",
+              "tag": "2nd Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_hvac9zi",
+              "title": "7. Water Pollution",
+              "tag": "3rd Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_o8u1j0f",
+              "title": "8. Soil Pollution",
+              "tag": "3rd Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            },
+            {
+              "id": "ch_zzzipyw",
+              "title": "11. Continent of Europe",
+              "tag": "3rd Summative",
+              "status": 0,
+              "prepped": false,
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "students": [
+        {
+          "id": "stu_x5otynl",
+          "name": "Arijit",
+          "fee": 1500,
+          "note": "WBBSE English Medium",
+          "payments": {}
+        }
+      ],
+      "attendance": [],
+      "exams": []
+    }
+  ]
+}
