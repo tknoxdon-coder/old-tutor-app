@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Tutor OS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================
+       CALM LIGHT THEME TOKENS & DYNAMIC BATCH ACCENTS
+       ========================================================= */
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --accent-border: #c7d2fe;
+      --accent-text: #4338ca;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .accent-bg { background-color: var(--accent); }
+    .accent-bg:hover { background-color: var(--accent-hover); }
+    .accent-soft-bg { background-color: var(--accent-soft); }
+    .accent-text { color: var(--accent-text); }
+    .accent-border { border-color: var(--accent-border); }
+    .accent-ring:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Tactile Checkbox */
+    .prep-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      cursor: pointer;
+      display: inline-grid;
+      place-content: center;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .prep-check:hover { border-color: var(--accent); }
+    .prep-check:checked {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+    .prep-check:checked::after {
+      content: "✓";
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .modal-backdrop {
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px);
+    }
+
+    #chartTooltip {
+      pointer-events: none;
+      transition: opacity 0.12s ease;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printBlueprintArea, #printBlueprintArea * { visibility: visible; }
+      #printBlueprintArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 16px;
+        background: #fff;
+        color: #000;
+      }
+    }
+  </style>
+</head>
+<body class="pb-24 sm:pb-12">
+
+  <!-- =========================================================
+       STICKY HEADER BAR
+       ========================================================= -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 pt-3 pb-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Left: Brand & Batch Switcher -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="w-8 h-8 rounded-xl accent-bg text-white font-extrabold text-xs flex items-center justify-center shadow-sm">
+              OS
+            </div>
+            <span class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900">Tutor OS</span>
+          </div>
+
+          <div id="batchSwitcher" class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/80"></div>
+        </div>
+
+        <!-- Right: Exam Countdown + Quick Actions -->
+        <div class="flex items-center gap-1.5 sm:gap-2 ml-auto flex-wrap justify-end">
+          <!-- Editable Exam Countdown Badge -->
+          <button id="examCountdownBtn" type="button" title="Click to edit exam name &amp; start date" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold border accent-border accent-soft-bg accent-text hover:opacity-90 transition-all cursor-pointer">
+            <span>📅</span>
+            <span id="examCountdownLabel">Set Exam Date</span>
+          </button>
+
+          <!-- Pin Doubt Quick Button -->
+          <button id="pinDoubtBtn" type="button" title="Pin a mid-class doubt" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-all cursor-pointer">
+            <span>📌</span>
+            <span class="hidden sm:inline">Pin Doubt</span>
+          </button>
+
+          <!-- Mini Timer Icon Button + Popover Anchor -->
+          <div class="relative">
+            <button id="miniTimerBtn" type="button" title="Compact Session Timer" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-all cursor-pointer">
+              <span>⏱</span>
+              <span id="miniTimerBadge" class="hidden font-mono accent-text"></span>
+            </button>
+
+            <!-- Compact Timer Popover -->
+            <div id="timerPopover" class="hidden absolute right-0 mt-2 w-64 bg-white border border-slate-200 rounded-2xl shadow-xl p-4 z-50">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Mini Timer</span>
+                <button id="closeTimerPop" type="button" class="text-xs text-slate-400 hover:text-slate-700 cursor-pointer">✕</button>
+              </div>
+              <div id="timerDisplay" class="text-3xl font-extrabold font-mono text-center text-slate-900 py-2">45:00</div>
+              <div class="grid grid-cols-3 gap-1.5 mb-3">
+                <button type="button" data-t-preset="60" class="py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">60m</button>
+                <button type="button" data-t-preset="45" class="py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">45m</button>
+                <button type="button" data-t-preset="10" class="py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">10m</button>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="timerStartPause" type="button" class="flex-1 py-1.5 rounded-xl text-xs font-bold text-white accent-bg cursor-pointer">Start</button>
+                <button id="timerReset" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer">Reset</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary CTA: Wrap Up Class -->
+          <button id="openWrapUpBtn" type="button" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold text-white accent-bg shadow-sm active:scale-[0.98] transition-all cursor-pointer">
+            <span>⚡</span>
+            <span>Wrap Up<span class="hidden md:inline"> Class</span></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop 3-Tab Navigation -->
+      <nav id="desktopTabs" class="hidden sm:flex items-center gap-1 mt-3 -mb-2.5"></nav>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN VIEWPORT
+       ========================================================= -->
+  <main id="appMain" class="max-w-5xl mx-auto px-3 sm:px-4 pt-5"></main>
+
+  <!-- =========================================================
+       MINIMAL FOOTER BAR (1-CLICK BACKUP & RESTORE)
+       ========================================================= -->
+  <footer class="max-w-5xl mx-auto px-4 mt-12 pt-5 border-t border-slate-200/80">
+    <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+      <span>Tutor OS · 100% local in browser</span>
+      <div class="flex flex-wrap items-center gap-3">
+        <button id="exportBackupBtn" type="button" class="hover:text-slate-700 font-semibold cursor-pointer transition-colors">💾 Export Backup (.json)</button>
+        <span class="text-slate-300">·</span>
+        <button id="restoreBackupBtn" type="button" class="hover:text-slate-700 font-semibold cursor-pointer transition-colors">Restore Backup</button>
+        <span class="text-slate-300">·</span>
+        <button id="resetDemoBtn" type="button" class="hover:text-rose-600 font-medium cursor-pointer transition-colors">Reset Demo Data</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       MOBILE BOTTOM 3-TAB BAR
+       ========================================================= -->
+  <nav id="mobileTabs" class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-1.5 grid grid-cols-3 gap-1"></nav>
+
+  <!-- =========================================================
+       MODAL BACKDROP
+       ========================================================= -->
+  <div id="modalBackdrop" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 modal-backdrop">
+    <div id="modalBox" class="w-full max-w-xl max-h-[92vh] overflow-y-auto bg-white border border-slate-200 rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl"></div>
+  </div>
+
+  <!-- Hidden File Input for JSON Restore -->
+  <input id="restoreFileInput" type="file" accept=".json,application/json" class="hidden" />
+
+  <!-- Floating SVG Chart Tooltip -->
+  <div id="chartTooltip" class="fixed z-50 opacity-0 bg-slate-900 text-white text-xs rounded-xl px-3 py-2 shadow-xl max-w-[230px]"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 translate-y-4 opacity-0 pointer-events-none z-50 px-4 py-2.5 rounded-full text-xs font-semibold text-white bg-slate-900 shadow-lg transition-all duration-200 whitespace-nowrap"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         CONSTANTS & UTILITIES
+         ========================================================= */
+      const STORAGE_KEY = 'tutor_os_complete_v1';
+
+      const TABS = [
+        { id: 'today', label: 'Today', icon: '☀️' },
+        { id: 'syllabus', label: 'Syllabus', icon: '📚' },
+        { id: 'tests', label: 'Tests & Students', icon: '📊' }
+      ];
+
+      const BATCH_THEMES = {
+        batch_c9: {
+          accent: '#4f46e5',
+          accentHover: '#4338ca',
+          accentSoft: '#eef2ff',
+          accentBorder: '#c7d2fe',
+          accentText: '#4338ca'
+        },
+        batch_c7: {
+          accent: '#059669',
+          accentHover: '#047857',
+          accentSoft: '#ecfdf5',
+          accentBorder: '#a7f3d0',
+          accentText: '#047857'
+        }
+      };
+
+      const uid = (p = 'id') => p + '_' + Math.random().toString(36).slice(2, 9);
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+      function getTodayISO() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function formatShortDate(iso) {
+        if (!iso) return '';
+        const [y, m, d] = iso.split('-').map(Number);
+        if (!y || !m || !d) return iso;
+        return new Date(y, m - 1, d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+      }
+
+      function formatFullDate(iso) {
+        if (!iso) return '—';
+        const [y, m, d] = iso.split('-').map(Number);
+        if (!y || !m || !d) return iso;
+        return new Date(y, m - 1, d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+      }
+
+      function computeDaysLeft(targetIso) {
+        if (!targetIso) return null;
+        const [y, m, d] = targetIso.split('-').map(Number);
+        if (!y || !m || !d) return null;
+        const target = new Date(y, m - 1, d);
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        return Math.round((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+      }
+
+      function isConsecutiveHwMiss(hwHistory) {
+        if (!Array.isArray(hwHistory) || hwHistory.length < 2) return false;
+        const n = hwHistory.length;
+        return hwHistory[n - 1] === 'Missing' && hwHistory[n - 2] === 'Missing';
+      }
+
+      function copyPlainText(text, msg = '📋 Copied to clipboard!') {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          toast(msg);
+        } catch (err) {
+          toast('Could not copy automatically');
+        }
+      }
+
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('opacity-0', 'translate-y-4');
+        el.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => {
+          el.classList.add('opacity-0', 'translate-y-4');
+          el.classList.remove('opacity-100', 'translate-y-0');
+        }, 2500);
+      }
+
+      /* =========================================================
+         DEFAULT REALISTIC SAMPLE DATA
+         ========================================================= */
+      function buildDefaultState() {
+        return {
+          activeBatchId: 'batch_c9',
+          activeTab: 'today',
+          batches: [
+            {
+              id: 'batch_c9',
+              name: 'Class 9 CBSE',
+              board: 'CBSE',
+              exam: { name: 'Annual Exam', date: '2027-02-22' },
+              makeupCount: 0,
+              subjects: [
+                {
+                  id: 'c9_math',
+                  name: 'Maths',
+                  book: 'Ganita Manjari',
+                  chapters: [
+                    { id: 'c9_m1', num: 1, title: 'Orienting Yourself: The Use of Coordinates', status: 'Ongoing', prepReady: true, traps: ['Distance from x-axis is |y|, not x', 'Points on axis are not in any quadrant'] },
+                    { id: 'c9_m2', num: 2, title: 'Number Systems / Real Numbers', status: 'Done', prepReady: true, traps: ['Rationalising denominator sign flip'] },
+                    { id: 'c9_m3', num: 3, title: 'Polynomials', status: 'To Do', prepReady: false, traps: [] },
+                    { id: 'c9_m4', num: 4, title: 'Linear Equations', status: 'To Do', prepReady: false, traps: [] }
+                  ]
+                },
+                {
+                  id: 'c9_sci',
+                  name: 'Science',
+                  book: 'Exploration',
+                  chapters: [
+                    { id: 'c9_s1', num: 1, title: 'Matter in Our Surroundings', status: 'Done', prepReady: true, traps: ['Latent heat: temperature stays constant during state change'] },
+                    { id: 'c9_s2', num: 2, title: 'Motion', status: 'Ongoing', prepReady: false, traps: ['Convert km/h to m/s (× 5/18) before substituting'] },
+                    { id: 'c9_s3', num: 3, title: 'The Fundamental Unit of Life', status: 'To Do', prepReady: false, traps: [] }
+                  ]
+                }
+              ],
+              students: [
+                { id: 'stu_aarav', name: 'Aarav Sen', feeStatus: 'Paid', attendanceMonth: 6, hwHistory: ['Done', 'Done', 'Done'] },
+                { id: 'stu_diya', name: 'Diya Roy', feeStatus: 'Pending', attendanceMonth: 5, hwHistory: ['Done', 'Missing', 'Missing'] }
+              ],
+              doubts: [
+                { id: 'dbt_c9_1', text: 'Recheck case-study area of triangle formed on coordinate grid', subject: 'Maths · Ch 1' }
+              ],
+              wrapUps: [
+                {
+                  id: 'wu_c9_1',
+                  date: '2026-12-03',
+                  isMakeup: false,
+                  subjectId: 'c9_math',
+                  subjectName: 'Maths',
+                  chapterId: 'c9_m1',
+                  chapterLabel: 'Ch 1: Orienting Yourself: The Use of Coordinates',
+                  chapterStatus: 'Ongoing',
+                  trap: 'Confused perpendicular distance from x-axis with x-coordinate instead of |y|.',
+                  nextHw: 'Ganita Manjari Ch 1 Ex 1.2 Q2–Q6 + 2 coordinate grid case studies'
+                }
+              ],
+              tests: [
+                { id: 't_c9_1', studentId: 'stu_aarav', date: '2026-11-08', subjectId: 'c9_math', subjectName: 'Maths', topic: 'Number Systems', marks: 15, maxMarks: 20 },
+                { id: 't_c9_2', studentId: 'stu_diya', date: '2026-11-08', subjectId: 'c9_math', subjectName: 'Maths', topic: 'Number Systems', marks: 12.5, maxMarks: 20 },
+                { id: 't_c9_3', studentId: 'stu_aarav', date: '2026-11-15', subjectId: 'c9_sci', subjectName: 'Science', topic: 'Matter in Our Surroundings', marks: 16.5, maxMarks: 20 },
+                { id: 't_c9_4', studentId: 'stu_diya', date: '2026-11-22', subjectId: 'c9_sci', subjectName: 'Science', topic: 'Matter & Latent Heat', marks: 14, maxMarks: 20 },
+                { id: 't_c9_5', studentId: 'stu_aarav', date: '2026-11-29', subjectId: 'c9_math', subjectName: 'Maths', topic: 'Coordinates Case Study', marks: 18, maxMarks: 20 }
+              ]
+            },
+            {
+              id: 'batch_c7',
+              name: 'Class 7 WBBSE',
+              board: 'WBBSE',
+              exam: { name: '1st Summative', date: '2027-04-05' },
+              makeupCount: 1,
+              subjects: [
+                {
+                  id: 'c7_math',
+                  name: 'Maths',
+                  book: 'Ganit Prabha',
+                  chapters: [
+                    { id: 'c7_m6', num: 6, title: 'Algebraic Processes', status: 'Ongoing', prepReady: true, traps: ['Subtract A from B means B - A', 'Sign flip outside minus bracket'] },
+                    { id: 'c7_m4', num: 4, title: 'Integers', status: 'Done', prepReady: true, traps: ['-3 - 5 = -8 vs (-3) × (-5) = +15'] },
+                    { id: 'c7_m5', num: 5, title: 'Exponents', status: 'Done', prepReady: true, traps: ['x × x = x², not 2x'] },
+                    { id: 'c7_m2', num: 2, title: 'Ratio', status: 'To Do', prepReady: false, traps: [] },
+                    { id: 'c7_m3', num: 3, title: 'Proportion', status: 'To Do', prepReady: false, traps: [] },
+                    { id: 'c7_m11', num: 11, title: 'Square Roots of Fractions', status: 'To Do', prepReady: false, traps: [] },
+                    { id: 'c7_m19', num: 19, title: 'Algebraic Factorisation', status: 'To Do', prepReady: false, traps: [] }
+                  ]
+                },
+                {
+                  id: 'c7_sci',
+                  name: 'Science',
+                  book: 'Paribesh O Bigyan',
+                  chapters: [
+                    { id: 'c7_s1', num: 1, title: 'Heat', status: 'Ongoing', prepReady: false, traps: ['Clinical thermometer kink purpose'] },
+                    { id: 'c7_s2', num: 2, title: 'Time & Motion', status: 'To Do', prepReady: false, traps: [] }
+                  ]
+                },
+                {
+                  id: 'c7_geo',
+                  name: 'Geography',
+                  book: 'Amader Prithibi',
+                  chapters: [
+                    { id: 'c7_g1', num: 1, title: "Earth's Revolution", status: 'Ongoing', prepReady: true, traps: ['Perihelion Jan 3 vs Aphelion Jul 4'] }
+                  ]
+                }
+              ],
+              students: [
+                { id: 'stu_ananya', name: 'Ananya Roy', feeStatus: 'Pending', attendanceMonth: 8, hwHistory: ['Done', 'Done', 'Done'] }
+              ],
+              doubts: [
+                { id: 'dbt_c7_1', text: 'Still confusing -3 - 5 vs (-3)(-5) during algebra simplification', subject: 'Maths · Ch 6' }
+              ],
+              wrapUps: [
+                {
+                  id: 'wu_c7_1',
+                  date: '2026-12-04',
+                  isMakeup: false,
+                  subjectId: 'c7_math',
+                  subjectName: 'Maths',
+                  chapterId: 'c7_m6',
+                  chapterLabel: 'Ch 6: Algebraic Processes',
+                  chapterStatus: 'Ongoing',
+                  trap: 'Flipped sign wrong outside brackets in "Subtract A from B" sums.',
+                  nextHw: 'Ganit Prabha Ch 6 Koshe Dekhi 6.2 Q1–Q6 (show bracket sign-flip step)'
+                }
+              ],
+              tests: [
+                { id: 't_c7_1', studentId: 'stu_ananya', date: '2026-11-09', subjectId: 'c7_math', subjectName: 'Maths', topic: 'Ch 4 Integers', marks: 14, maxMarks: 20 },
+                { id: 't_c7_2', studentId: 'stu_ananya', date: '2026-11-16', subjectId: 'c7_math', subjectName: 'Maths', topic: 'Ch 5 Exponents', marks: 15.5, maxMarks: 20 },
+                { id: 't_c7_3', studentId: 'stu_ananya', date: '2026-11-23', subjectId: 'c7_sci', subjectName: 'Science', topic: 'Ch 1 Heat Quiz', marks: 17, maxMarks: 20 },
+                { id: 't_c7_4', studentId: 'stu_ananya', date: '2026-11-30', subjectId: 'c7_geo', subjectName: 'Geography', topic: "Earth's Revolution", marks: 16.5, maxMarks: 20 }
+              ]
+            }
+          ]
+        };
+      }
+
+      /* =========================================================
+         STATE MANAGEMENT & MINI TIMER RUNTIME
+         ========================================================= */
+      let state = loadState();
+      let syllabusSubjectFilter = 'ALL';
+      let testsStudentFilter = 'ALL';
+      let showLogTestPanel = false;
+
+      let miniTimer = {
+        totalSec: 45 * 60,
+        remainingSec: 45 * 60,
+        running: false,
+        intervalId: null
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.batches) && parsed.batches.length > 0) {
+              return parsed;
+            }
+          }
+        } catch (err) {
+          console.warn('Could not load saved state:', err);
+        }
+        const def = buildDefaultState();
+        saveState(def);
+        return def;
+      }
+
+      function saveState(s = state) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+        } catch (err) {}
+      }
+
+      function getActiveBatch() {
+        let b = state.batches.find(x => x.id === state.activeBatchId);
+        if (!b) {
+          b = state.batches[0];
+          state.activeBatchId = b.id;
+        }
+        return b;
+      }
+
+      function applyBatchTheme(batch) {
+        const t = BATCH_THEMES[batch.id] || BATCH_THEMES.batch_c9;
+        const r = document.documentElement;
+        r.style.setProperty('--accent', t.accent);
+        r.style.setProperty('--accent-hover', t.accentHover);
+        r.style.setProperty('--accent-soft', t.accentSoft);
+        r.style.setProperty('--accent-border', t.accentBorder);
+        r.style.setProperty('--accent-text', t.accentText);
+      }
+
+      /* =========================================================
+         MINI TIMER POPOVER LOGIC
+         ========================================================= */
+      function formatTimerMMSS(sec) {
+        const s = Math.max(0, sec);
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+      }
+
+      function syncMiniTimerUI() {
+        const txt = formatTimerMMSS(miniTimer.remainingSec);
+        document.getElementById('timerDisplay').textContent = txt;
+        document.getElementById('timerStartPause').textContent = miniTimer.running ? 'Pause' : 'Start';
+        const badge = document.getElementById('miniTimerBadge');
+        if (miniTimer.running || miniTimer.remainingSec !== miniTimer.totalSec) {
+          badge.textContent = txt;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+
+      function stopMiniTimer() {
+        if (miniTimer.intervalId) {
+          clearInterval(miniTimer.intervalId);
+          miniTimer.intervalId = null;
+        }
+        miniTimer.running = false;
+        syncMiniTimerUI();
+      }
+
+      function startMiniTimer() {
+        if (miniTimer.running) return;
+        if (miniTimer.remainingSec <= 0) miniTimer.remainingSec = miniTimer.totalSec;
+        miniTimer.running = true;
+        miniTimer.intervalId = setInterval(() => {
+          miniTimer.remainingSec -= 1;
+          if (miniTimer.remainingSec <= 0) {
+            miniTimer.remainingSec = 0;
+            stopMiniTimer();
+            toast('⏱ Timer finished!');
+          } else {
+            syncMiniTimerUI();
+          }
+        }, 1000);
+        syncMiniTimerUI();
+      }
+
+      document.getElementById('miniTimerBtn').onclick = (e) => {
+        e.stopPropagation();
+        document.getElementById('timerPopover').classList.toggle('hidden');
+        syncMiniTimerUI();
+      };
+      document.getElementById('closeTimerPop').onclick = () => {
+        document.getElementById('timerPopover').classList.add('hidden');
+      };
+      document.getElementById('timerStartPause').onclick = () => {
+        if (miniTimer.running) stopMiniTimer();
+        else startMiniTimer();
+      };
+      document.getElementById('timerReset').onclick = () => {
+        stopMiniTimer();
+        miniTimer.remainingSec = miniTimer.totalSec;
+        syncMiniTimerUI();
+      };
+      document.querySelectorAll('[data-t-preset]').forEach(btn => {
+        btn.onclick = () => {
+          stopMiniTimer();
+          const mins = Number(btn.dataset.tPreset);
+          miniTimer.totalSec = mins * 60;
+          miniTimer.remainingSec = mins * 60;
+          syncMiniTimerUI();
+        };
+      });
+      document.addEventListener('click', (e) => {
+        const pop = document.getElementById('timerPopover');
+        if (!pop.classList.contains('hidden') && !e.target.closest('#timerPopover') && !e.target.closest('#miniTimerBtn')) {
+          pop.classList.add('hidden');
+        }
+      });
+
+      /* =========================================================
+         HEADER & NAVIGATION RENDERING
+         ========================================================= */
+      function renderHeaderAndNav() {
+        const batch = getActiveBatch();
+        applyBatchTheme(batch);
+
+        // Batch Switcher
+        const bs = document.getElementById('batchSwitcher');
+        bs.innerHTML = state.batches.map(b => {
+          const active = b.id === batch.id;
+          return `
+            <button type="button" data-batch-id="${b.id}" class="px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+            }">
+              ${esc(b.name)}
+            </button>
+          `;
+        }).join('');
+
+        bs.querySelectorAll('[data-batch-id]').forEach(btn => {
+          btn.onclick = () => {
+            state.activeBatchId = btn.dataset.batchId;
+            syllabusSubjectFilter = 'ALL';
+            testsStudentFilter = 'ALL';
+            showLogTestPanel = false;
+            saveState();
+            renderAll();
+          };
+        });
+
+        // Exam Countdown Badge
+        const labelEl = document.getElementById('examCountdownLabel');
+        if (batch.exam && batch.exam.date) {
+          const days = computeDaysLeft(batch.exam.date);
+          const name = batch.exam.name || 'Exam';
+          if (days > 0) labelEl.textContent = `${name} · ${days} days`;
+          else if (days === 0) labelEl.textContent = `${name} · Today!`;
+          else labelEl.textContent = `${name} · ${Math.abs(days)}d ago`;
+        } else {
+          labelEl.textContent = 'Set Exam Date';
+        }
+
+        // Desktop Tabs
+        document.getElementById('desktopTabs').innerHTML = TABS.map(t => {
+          const active = state.activeTab === t.id;
+          return `
+            <button type="button" data-tab="${t.id}" class="px-4 py-2.5 text-xs font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ${
+              active ? 'accent-text border-current' : 'text-slate-500 border-transparent hover:text-slate-800'
+            }">
+              <span>${t.icon}</span>
+              <span>${t.label}</span>
+            </button>
+          `;
+        }).join('');
+
+        // Mobile Tabs
+        document.getElementById('mobileTabs').innerHTML = TABS.map(t => {
+          const active = state.activeTab === t.id;
+          return `
+            <button type="button" data-tab="${t.id}" class="py-1.5 px-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition-all cursor-pointer ${
+              active ? 'accent-soft-bg accent-text' : 'text-slate-500'
+            }">
+              <span class="text-base leading-none">${t.icon}</span>
+              <span class="truncate max-w-full">${t.label}</span>
+            </button>
+          `;
+        }).join('');
+
+        document.querySelectorAll('[data-tab]').forEach(btn => {
+          btn.onclick = () => {
+            state.activeTab = btn.dataset.tab;
+            saveState();
+            renderAll();
+          };
+        });
+      }
+
+      /* =========================================================
+         TAB 1 — "TODAY" (BEFORE CLASS STRIP + QUICK SUMMARY)
+         ========================================================= */
+      function renderTodayTab(main, batch) {
+        const latest = batch.wrapUps && batch.wrapUps.length ? batch.wrapUps[0] : null;
+        const doubts = batch.doubts || [];
+        const makeupCount = Number(batch.makeupCount || 0);
+
+        const ongoingChapters = [];
+        batch.subjects.forEach(sub => {
+          sub.chapters.forEach(ch => {
+            if (ch.status === 'Ongoing') {
+              ongoingChapters.push({ subId: sub.id, subName: sub.name, book: sub.book, ch });
+            }
+          });
+        });
+
+        main.innerHTML = `
+          <div class="space-y-5">
+
+            <!-- 1. AUTO-FILLED "BEFORE CLASS" STRIP -->
+            <section class="bg-white border accent-border rounded-2xl p-5 shadow-sm space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider accent-soft-bg accent-text">
+                    Before Class Strip
+                  </span>
+                  ${latest ? `<span class="text-xs text-slate-400">From ${formatFullDate(latest.date)}</span>` : ''}
+                </div>
+
+                ${makeupCount > 0 ? `
+                  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
+                    <span>+${makeupCount} makeup due</span>
+                    <button type="button" id="clearMakeupBtn" class="px-2 py-0.5 rounded-lg bg-white border border-amber-300 text-amber-900 hover:bg-amber-100 text-[11px] font-bold cursor-pointer">
+                      Clear 1 Makeup
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+
+              ${latest ? `
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                  <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">1. Last Topic Covered</div>
+                    <div class="text-xs font-bold accent-text mb-0.5">${esc(latest.subjectName)}</div>
+                    <div class="text-sm font-bold text-slate-900 leading-snug">${esc(latest.chapterLabel)}</div>
+                  </div>
+                  <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">2. Homework to Check Today</div>
+                    <p class="text-sm font-medium text-slate-800 leading-relaxed">${esc(latest.nextHw || 'No homework logged.')}</p>
+                  </div>
+                  <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200/80">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-amber-700 mb-1">3. Watch Out For (Trap)</div>
+                    <p class="text-sm font-medium text-amber-950 leading-relaxed">${esc(latest.trap || 'No trap logged last class.')}</p>
+                  </div>
+                </div>
+              ` : `
+                <div class="p-6 rounded-xl border border-dashed border-slate-200 text-center">
+                  <p class="text-sm text-slate-500 mb-3">Wrap up your first class to auto-fill this briefing strip.</p>
+                  <button type="button" id="emptyWrapBtn" class="px-4 py-2 rounded-xl text-xs font-bold text-white accent-bg cursor-pointer">⚡ Wrap Up Class</button>
+                </div>
+              `}
+
+              <!-- Active Pinned Doubts Checklist -->
+              <div class="pt-3 border-t border-slate-100">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-extrabold text-slate-700">📌 Pinned Doubts (${doubts.length})</span>
+                  <button type="button" id="inlinePinDoubtBtn" class="text-xs font-semibold accent-text hover:underline cursor-pointer">+ Pin Doubt</button>
+                </div>
+                ${doubts.length ? `
+                  <div class="space-y-1.5">
+                    ${doubts.map(d => `
+                      <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 hover:bg-slate-100/70 cursor-pointer transition-colors">
+                        <input type="checkbox" class="prep-check mt-0.5" data-resolve-doubt="${d.id}" />
+                        <div class="min-w-0 flex-1">
+                          <div class="text-xs sm:text-sm font-medium text-slate-800">${esc(d.text)}</div>
+                          ${d.subject ? `<div class="text-[11px] text-slate-400 mt-0.5">${esc(d.subject)}</div>` : ''}
+                        </div>
+                      </label>
+                    `).join('')}
+                  </div>
+                ` : `
+                  <p class="text-xs text-slate-400">No active doubts pinned. Tap "Pin Doubt" mid-class to save a quick note.</p>
+                `}
+              </div>
+            </section>
+
+            <!-- 2. ONGOING CHAPTERS + QUICK FEE PILLS -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <!-- Ongoing Chapters -->
+              <section class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-3.5">
+                  <div>
+                    <h2 class="text-sm font-extrabold text-slate-900">Ongoing Chapters</h2>
+                    <p class="text-xs text-slate-500">1-tap self-prep readiness check</p>
+                  </div>
+                  <button type="button" id="goSyllabusBtn" class="text-xs font-semibold accent-text hover:underline cursor-pointer">Full Syllabus →</button>
+                </div>
+                ${ongoingChapters.length ? `
+                  <div class="space-y-2.5">
+                    ${ongoingChapters.map(item => `
+                      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                          <div class="text-[11px] font-bold accent-text">${esc(item.subName)} · ${esc(item.book)}</div>
+                          <div class="text-sm font-semibold text-slate-900 truncate">Ch ${item.ch.num}: ${esc(item.ch.title)}</div>
+                        </div>
+                        <label class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 cursor-pointer shrink-0 select-none">
+                          <input type="checkbox" class="prep-check" data-today-prep="${item.subId}::${item.ch.id}" ${item.ch.prepReady ? 'checked' : ''} />
+                          <span class="text-xs font-semibold ${item.ch.prepReady ? 'accent-text' : 'text-slate-500'}">My Prep Ready</span>
+                        </label>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : `<p class="text-xs text-slate-400 py-4 text-center">No chapters marked Ongoing.</p>`}
+              </section>
+
+              <!-- Students Quick Fee Pills + Test Builder Shortcut -->
+              <section class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4">
+                <div>
+                  <div class="flex items-center justify-between mb-3.5">
+                    <div>
+                      <h2 class="text-sm font-extrabold text-slate-900">Students · Monthly Fee</h2>
+                      <p class="text-xs text-slate-500">1-tap toggle for current month</p>
+                    </div>
+                  </div>
+                  ${batch.students.length ? `
+                    <div class="space-y-2.5">
+                      ${batch.students.map(stu => {
+                        const isPaid = stu.feeStatus === 'Paid';
+                        const hwFlag = isConsecutiveHwMiss(stu.hwHistory);
+                        return `
+                          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                              <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-sm font-bold text-slate-900">${esc(stu.name)}</span>
+                                ${hwFlag ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">2× HW Miss</span>` : ''}
+                              </div>
+                              <div class="text-xs text-slate-500">${stu.attendanceMonth || 0} classes this month</div>
+                            </div>
+                            <button type="button" data-today-fee="${stu.id}" class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer shrink-0 ${
+                              isPaid
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                                : 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'
+                            }">
+                              ${isPaid ? '✓ Paid' : 'Pending'}
+                            </button>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  ` : `<p class="text-xs text-slate-400">No students in this batch.</p>`}
+                </div>
+
+                <!-- Quick Launch 20-Mark Test Builder -->
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <span class="text-xs text-slate-500">Preparing Sunday's weekly test?</span>
+                  <button type="button" id="todayTestBuilderBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold border accent-border accent-soft-bg accent-text hover:opacity-90 cursor-pointer shrink-0">
+                    📝 20-Mark Test Builder
+                  </button>
+                </div>
+              </section>
+            </div>
+
+          </div>
+        `;
+
+        // Bindings
+        const emptyWrap = document.getElementById('emptyWrapBtn');
+        if (emptyWrap) emptyWrap.onclick = openWrapUpModal;
+
+        const clearMakeup = document.getElementById('clearMakeupBtn');
+        if (clearMakeup) {
+          clearMakeup.onclick = () => {
+            batch.makeupCount = Math.max(0, (batch.makeupCount || 0) - 1);
+            saveState();
+            toast('✓ Cleared 1 makeup class');
+            renderTodayTab(main, batch);
+          };
+        }
+
+        document.getElementById('inlinePinDoubtBtn').onclick = openPinDoubtModal;
+        document.getElementById('goSyllabusBtn').onclick = () => {
+          state.activeTab = 'syllabus';
+          saveState();
+          renderAll();
+        };
+        document.getElementById('todayTestBuilderBtn').onclick = openTestBuilderModal;
+
+        document.querySelectorAll('[data-resolve-doubt]').forEach(cb => {
+          cb.onchange = () => {
+            batch.doubts = (batch.doubts || []).filter(d => d.id !== cb.dataset.resolveDoubt);
+            saveState();
+            toast('✓ Doubt cleared');
+            renderTodayTab(main, batch);
+          };
+        });
+
+        document.querySelectorAll('[data-today-prep]').forEach(cb => {
+          cb.onchange = () => {
+            const [subId, chId] = cb.dataset.todayPrep.split('::');
+            const sub = batch.subjects.find(s => s.id === subId);
+            const ch = sub ? sub.chapters.find(c => c.id === chId) : null;
+            if (!ch) return;
+            ch.prepReady = cb.checked;
+            saveState();
+            renderTodayTab(main, batch);
+          };
+        });
+
+        document.querySelectorAll('[data-today-fee]').forEach(btn => {
+          btn.onclick = () => {
+            const stu = batch.students.find(s => s.id === btn.dataset.todayFee);
+            if (!stu) return;
+            stu.feeStatus = stu.feeStatus === 'Paid' ? 'Pending' : 'Paid';
+            saveState();
+            toast(`${stu.name}: Fee marked ${stu.feeStatus}`);
+            renderTodayTab(main, batch);
+          };
+        });
+      }
+
+      /* =========================================================
+         TAB 2 — "SYLLABUS" (MINIMAL CHECKLIST + TRAP TAGS)
+         ========================================================= */
+      function renderSyllabusTab(main, batch) {
+        if (syllabusSubjectFilter !== 'ALL' && !batch.subjects.some(s => s.id === syllabusSubjectFilter)) {
+          syllabusSubjectFilter = 'ALL';
+        }
+
+        const rows = [];
+        batch.subjects.forEach(sub => {
+          if (syllabusSubjectFilter !== 'ALL' && sub.id !== syllabusSubjectFilter) return;
+          sub.chapters.forEach(ch => rows.push({ subId: sub.id, subName: sub.name, book: sub.book, ch }));
+        });
+
+        const total = rows.length;
+        const doneCount = rows.filter(r => r.ch.status === 'Done').length;
+        const prepCount = rows.filter(r => r.ch.prepReady).length;
+        const pct = total ? Math.round((doneCount / total) * 100) : 0;
+
+        // Auto-float Ongoing to the very top
+        const rank = { 'Ongoing': 0, 'To Do': 1, 'Done': 2 };
+        rows.sort((a, b) => {
+          const ra = rank[a.ch.status] ?? 1;
+          const rb = rank[b.ch.status] ?? 1;
+          if (ra !== rb) return ra - rb;
+          return (a.ch.num || 0) - (b.ch.num || 0);
+        });
+
+        main.innerHTML = `
+          <div class="space-y-4">
+            <!-- Subject Filter Pills + Progress -->
+            <section class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+              <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                <button type="button" data-syl-sub="ALL" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all shrink-0 cursor-pointer ${
+                  syllabusSubjectFilter === 'ALL'
+                    ? 'accent-bg text-white border-transparent'
+                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                }">
+                  All
+                </button>
+                ${batch.subjects.map(sub => {
+                  const active = syllabusSubjectFilter === sub.id;
+                  return `
+                    <button type="button" data-syl-sub="${sub.id}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all shrink-0 cursor-pointer ${
+                      active
+                        ? 'accent-bg text-white border-transparent'
+                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                    }">
+                      ${esc(sub.name)} — ${esc(sub.book)}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-1.5">
+                  <span class="font-bold text-slate-700">Done: ${doneCount} / ${total} (${pct}%)</span>
+                  <span class="font-semibold text-slate-500">My Prep Ready: <strong class="accent-text">${prepCount} / ${total}</strong></span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                  <div class="h-full accent-bg rounded-full transition-all duration-300" style="width:${pct}%"></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Chapter List -->
+            <section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+              <div class="divide-y divide-slate-100">
+                ${rows.length ? rows.map(row => {
+                  const st = row.ch.status;
+                  const pillCls = st === 'Ongoing'
+                    ? 'accent-soft-bg accent-text accent-border'
+                    : (st === 'Done'
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      : 'bg-slate-100 text-slate-600 border-slate-200');
+                  return `
+                    <div class="p-4 space-y-2.5 ${st === 'Done' ? 'bg-slate-50/40' : ''}">
+                      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-start gap-3 min-w-0">
+                          <span class="px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600 shrink-0">Ch ${row.ch.num}</span>
+                          <div class="min-w-0">
+                            <div class="text-sm font-semibold text-slate-900 ${st === 'Done' ? 'line-through text-slate-400' : ''}">
+                              ${esc(row.ch.title)}
+                            </div>
+                            ${syllabusSubjectFilter === 'ALL' ? `<div class="text-[11px] text-slate-400 mt-0.5">${esc(row.subName)} · ${esc(row.book)}</div>` : ''}
+                          </div>
+                        </div>
+
+                        <div class="flex items-center gap-3 shrink-0 pl-11 sm:pl-0">
+                          <button type="button" data-cycle-st="${row.subId}::${row.ch.id}" title="Tap to cycle: To Do → Ongoing → Done" class="px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer min-w-[80px] text-center ${pillCls}">
+                            ${esc(st)}
+                          </button>
+                          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                            <input type="checkbox" class="prep-check" data-syl-prep="${row.subId}::${row.ch.id}" ${row.ch.prepReady ? 'checked' : ''} />
+                            <span class="text-xs font-medium text-slate-600">My Prep Ready</span>
+                          </label>
+                        </div>
+                      </div>
+
+                      <!-- Compact Trap Tags Row -->
+                      <div class="pl-0 sm:pl-11 flex flex-wrap items-center gap-1.5">
+                        ${(row.ch.traps || []).map((t, idx) => `
+                          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200/80">
+                            <span>⚠ ${esc(t)}</span>
+                            <button type="button" data-rm-trap="${row.subId}::${row.ch.id}::${idx}" class="text-amber-600 hover:text-amber-950 font-bold cursor-pointer ml-0.5">×</button>
+                          </span>
+                        `).join('')}
+                        <input type="text" data-add-trap="${row.subId}::${row.ch.id}" placeholder="+ Trap (Enter)" class="px-2.5 py-0.5 rounded-full border border-dashed border-slate-300 bg-slate-50 text-[11px] w-32 focus:w-48 transition-all accent-ring" />
+                      </div>
+                    </div>
+                  `;
+                }).join('') : `<div class="p-8 text-center text-xs text-slate-400">No chapters yet.</div>`}
+              </div>
+
+              <!-- Inline + Add Chapter Form -->
+              <form id="addChapterForm" class="p-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                <select id="acSub" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 accent-ring">
+                  ${batch.subjects.map(s => `<option value="${s.id}" ${syllabusSubjectFilter === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
+                </select>
+                <input id="acTitle" type="text" placeholder="Chapter name (e.g., Ch 7: Triangles)..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs accent-ring" required />
+                <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold text-white accent-bg cursor-pointer shrink-0">+ Add Chapter</button>
+              </form>
+            </section>
+          </div>
+        `;
+
+        // Bindings
+        document.querySelectorAll('[data-syl-sub]').forEach(btn => {
+          btn.onclick = () => { syllabusSubjectFilter = btn.dataset.sylSub; renderSyllabusTab(main, batch); };
+        });
+
+        document.querySelectorAll('[data-cycle-st]').forEach(btn => {
+          btn.onclick = () => {
+            const [subId, chId] = btn.dataset.cycleSt.split('::');
+            const sub = batch.subjects.find(s => s.id === subId);
+            const ch = sub ? sub.chapters.find(c => c.id === chId) : null;
+            if (!ch) return;
+            const order = ['To Do', 'Ongoing', 'Done'];
+            ch.status = order[(order.indexOf(ch.status) + 1) % order.length];
+            saveState();
+            renderSyllabusTab(main, batch);
+          };
+        });
+
+        document.querySelectorAll('[data-syl-prep]').forEach(cb => {
+          cb.onchange = () => {
+            const [subId, chId] = cb.dataset.sylPrep.split('::');
+            const sub = batch.subjects.find(s => s.id === subId);
+            const ch = sub ? sub.chapters.find(c => c.id === chId) : null;
+            if (!ch) return;
+            ch.prepReady = cb.checked;
+            saveState();
+            renderSyllabusTab(main, batch);
+          };
+        });
+
+        document.querySelectorAll('[data-rm-trap]').forEach(btn => {
+          btn.onclick = () => {
+            const [subId, chId, idx] = btn.dataset.rmTrap.split('::');
+            const sub = batch.subjects.find(s => s.id === subId);
+            const ch = sub ? sub.chapters.find(c => c.id === chId) : null;
+            if (!ch) return;
+            ch.traps.splice(Number(idx), 1);
+            saveState();
+            renderSyllabusTab(main, batch);
+          };
+        });
+
+        document.querySelectorAll('[data-add-trap]').forEach(inp => {
+          inp.onkeydown = (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              const val = inp.value.trim();
+              if (!val) return;
+              const [subId, chId] = inp.dataset.addTrap.split('::');
+              const sub = batch.subjects.find(s => s.id === subId);
+              const ch = sub ? sub.chapters.find(c => c.id === chId) : null;
+              if (!ch) return;
+              ch.traps = ch.traps || [];
+              ch.traps.push(val);
+              saveState();
+              toast('⚠ Trap tag added');
+              renderSyllabusTab(main, batch);
+            }
+          };
+        });
+
+        document.getElementById('addChapterForm').onsubmit = (e) => {
+          e.preventDefault();
+          const subId = document.getElementById('acSub').value;
+          const title = document.getElementById('acTitle').value.trim();
+          const sub = batch.subjects.find(s => s.id === subId);
+          if (!sub || !title) return;
+          const nextNum = sub.chapters.reduce((m, c) => Math.max(m, Number(c.num) || 0), 0) + 1;
+          sub.chapters.push({ id: uid('ch'), num: nextNum, title, status: 'To Do', prepReady: false, traps: [] });
+          saveState();
+          toast(`Added Ch ${nextNum}: ${title}`);
+          renderSyllabusTab(main, batch);
+        };
+      }
+
+      /* =========================================================
+         TAB 3 — "TESTS & STUDENTS" (ANALYTICS + GRAPHS)
+         ========================================================= */
+      function renderTestsTab(main, batch) {
+        if (testsStudentFilter !== 'ALL' && !batch.students.some(s => s.id === testsStudentFilter)) {
+          testsStudentFilter = 'ALL';
+        }
+
+        const filteredTests = (batch.tests || [])
+          .filter(t => testsStudentFilter === 'ALL' || t.studentId === testsStudentFilter)
+          .sort((a, b) => a.date.localeCompare(b.date));
+
+        const totalTests = filteredTests.length;
+        const pcts = filteredTests.map(t => Math.round((Number(t.marks) / Math.max(1, Number(t.maxMarks || 20))) * 100));
+        const avgPct = totalTests ? Math.round(pcts.reduce((a, b) => a + b, 0) / totalTests) : null;
+        const maxPct = totalTests ? Math.max(...pcts) : null;
+
+        const subjectStats = batch.subjects.map(sub => {
+          const st = filteredTests.filter(t => t.subjectId === sub.id);
+          const avg = st.length
+            ? Math.round(st.reduce((acc, t) => acc + (Number(t.marks) / Math.max(1, Number(t.maxMarks || 20))) * 100, 0) / st.length)
+            : null;
+          return { name: sub.name, count: st.length, avg };
+        });
+
+        main.innerHTML = `
+          <div class="space-y-5">
+
+            <!-- 1. STUDENTS SECTION -->
+            <section class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+                <div>
+                  <h2 class="text-sm font-extrabold text-slate-900">Students (${batch.students.length})</h2>
+                  <p class="text-xs text-slate-500">Attendance, HW flags &amp; 1-tap monthly fee status</p>
+                </div>
+                <form id="inlineAddStudentForm" class="flex items-center gap-1.5">
+                  <input id="iasName" type="text" placeholder="Student name..." class="w-36 sm:w-44 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs accent-ring" required />
+                  <button type="submit" class="px-3 py-1.5 rounded-xl text-xs font-bold text-white accent-bg cursor-pointer">+ Add</button>
+                </form>
+              </div>
+
+              ${batch.students.length ? `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  ${batch.students.map(stu => {
+                    const isPaid = stu.feeStatus === 'Paid';
+                    const hwFlag = isConsecutiveHwMiss(stu.hwHistory);
+                    return `
+                      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-sm font-bold text-slate-900 truncate">${esc(stu.name)}</span>
+                            ${hwFlag ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">2× HW Miss</span>` : ''}
+                          </div>
+                          <div class="text-xs text-slate-500 mt-0.5">${stu.attendanceMonth || 0} classes this month</div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                          <button type="button" data-stu-fee="${stu.id}" class="px-3 py-1 rounded-full text-xs font-bold border cursor-pointer ${
+                            isPaid ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'
+                          }">
+                            ${isPaid ? '✓ Paid' : 'Pending'}
+                          </button>
+                          <button type="button" data-del-stu="${stu.id}" title="Remove student" class="text-xs text-slate-400 hover:text-rose-600 px-1 cursor-pointer">✕</button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              ` : `<p class="text-xs text-slate-400">No students added yet.</p>`}
+            </section>
+
+            <!-- 2. TEST ANALYTICS HEADER & CONTROLS -->
+            <section class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h2 class="text-sm font-extrabold text-slate-900">Test Analytics &amp; Log</h2>
+                  <select id="testStuFilter" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 accent-ring cursor-pointer">
+                    <option value="ALL" ${testsStudentFilter === 'ALL' ? 'selected' : ''}>All Batch</option>
+                    ${batch.students.map(s => `<option value="${s.id}" ${testsStudentFilter === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
+                  </select>
+                </div>
+
+                <div class="flex items-center gap-2 flex-wrap">
+                  <button type="button" id="markingSchemeBtn" title="Pocket Marking-Scheme Reference" class="w-8 h-8 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-extrabold text-slate-700 cursor-pointer flex items-center justify-center">
+                    ❓
+                  </button>
+                  <button type="button" id="openTestBuilderBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold border accent-border accent-soft-bg accent-text hover:opacity-90 cursor-pointer">
+                    📝 20-Mark Test Builder
+                  </button>
+                  <button type="button" id="toggleLogTestBtn" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-white accent-bg cursor-pointer">
+                    ${showLogTestPanel ? 'Close Form' : '+ Log Test'}
+                  </button>
+                </div>
+              </div>
+
+              <!-- Collapsible + Log Test Form -->
+              ${showLogTestPanel ? `
+                <form id="logTestForm" class="pt-4 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-6 gap-2.5">
+                  <select id="ltStu" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold accent-ring" required>
+                    ${batch.students.map(s => `<option value="${s.id}" ${testsStudentFilter === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
+                  </select>
+                  <input id="ltDate" type="date" value="${getTodayISO()}" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold accent-ring" required />
+                  <select id="ltSub" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold accent-ring" required>
+                    ${batch.subjects.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}
+                  </select>
+                  <input id="ltTopic" type="text" placeholder="Chapter / Topic" class="sm:col-span-3 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs accent-ring" required />
+                  <div class="sm:col-span-2 flex items-center gap-1.5">
+                    <input id="ltMarks" type="number" step="0.5" min="0" placeholder="Score" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs accent-ring" required />
+                    <span class="text-xs font-bold text-slate-400">/</span>
+                    <input id="ltMax" type="number" min="1" value="20" class="w-16 px-2 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs accent-ring" required />
+                  </div>
+                  <button type="submit" class="sm:col-span-1 px-4 py-2 rounded-xl text-xs font-bold text-white accent-bg cursor-pointer">Save</button>
+                </form>
+              ` : ''}
+
+              <!-- KPI Strip -->
+              <div class="grid grid-cols-3 gap-3">
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Average %</div>
+                  <div class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">${avgPct !== null ? avgPct + '%' : '—'}</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Highest Score</div>
+                  <div class="text-xl sm:text-2xl font-extrabold accent-text mt-0.5">${maxPct !== null ? maxPct + '%' : '—'}</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Tests Logged</div>
+                  <div class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">${totalTests}</div>
+                </div>
+              </div>
+
+              <!-- Graphs Row -->
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-2">
+                <div class="lg:col-span-8">
+                  <div class="text-xs font-bold text-slate-700 mb-2">Score Trend (%) · Hover/tap points for details</div>
+                  ${buildTrendSvg(filteredTests, batch)}
+                </div>
+                <div class="lg:col-span-4 flex flex-col justify-between p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <div>
+                    <div class="text-xs font-bold text-slate-700 mb-3">Subject Performance</div>
+                    <div class="space-y-3.5">
+                      ${subjectStats.map(s => {
+                        const barClr = s.avg === null ? 'bg-slate-200' : (s.avg >= 80 ? 'bg-emerald-500' : (s.avg >= 60 ? 'bg-amber-500' : 'bg-rose-500'));
+                        return `
+                          <div>
+                            <div class="flex justify-between text-xs mb-1">
+                              <span class="font-semibold text-slate-800">${esc(s.name)} <span class="text-slate-400">(${s.count})</span></span>
+                              <span class="font-bold text-slate-700">${s.avg !== null ? s.avg + '%' : '—'}</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-slate-200/80 overflow-hidden">
+                              <div class="h-full rounded-full ${barClr}" style="width:${s.avg || 0}%"></div>
+                            </div>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                  <div class="text-[11px] text-slate-400 mt-4">Target: 80%+</div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 3. RECENT TEST LOG TABLE -->
+            <section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+              <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-slate-900">Recent Test Log</h3>
+                <span class="text-xs text-slate-400">${totalTests} entries</span>
+              </div>
+              ${filteredTests.length ? `
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-200">
+                        <th class="py-2.5 px-4">Date</th>
+                        <th class="py-2.5 px-4">Student</th>
+                        <th class="py-2.5 px-4">Subject</th>
+                        <th class="py-2.5 px-4">Topic</th>
+                        <th class="py-2.5 px-4">Score</th>
+                        <th class="py-2.5 px-4 text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+                      ${[...filteredTests].reverse().map(t => {
+                        const stu = batch.students.find(s => s.id === t.studentId);
+                        const pct = Math.round((Number(t.marks) / Math.max(1, Number(t.maxMarks || 20))) * 100);
+                        return `
+                          <tr class="hover:bg-slate-50/70">
+                            <td class="py-2.5 px-4 text-slate-500 whitespace-nowrap">${formatShortDate(t.date)}</td>
+                            <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">${esc(stu ? stu.name : 'Student')}</td>
+                            <td class="py-2.5 px-4 font-medium accent-text whitespace-nowrap">${esc(t.subjectName)}</td>
+                            <td class="py-2.5 px-4 text-slate-700">${esc(t.topic)}</td>
+                            <td class="py-2.5 px-4 font-bold text-slate-900 whitespace-nowrap">${t.marks}/${t.maxMarks} <span class="text-xs font-semibold text-slate-400">(${pct}%)</span></td>
+                            <td class="py-2.5 px-4 text-right">
+                              <button type="button" data-del-test="${t.id}" class="text-xs text-slate-400 hover:text-rose-600 cursor-pointer">Delete</button>
+                            </td>
+                          </tr>
+                        `;
+                      }).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              ` : `<div class="p-8 text-center text-xs text-slate-400">No tests logged yet.</div>`}
+            </section>
+
+          </div>
+        `;
+
+        // Bindings
+        document.getElementById('inlineAddStudentForm').onsubmit = (e) => {
+          e.preventDefault();
+          const name = document.getElementById('iasName').value.trim();
+          if (!name) return;
+          batch.students.push({ id: uid('stu'), name, feeStatus: 'Pending', attendanceMonth: 0, hwHistory: [] });
+          saveState();
+          toast(`Added ${name}`);
+          renderTestsTab(main, batch);
+        };
+
+        document.querySelectorAll('[data-stu-fee]').forEach(btn => {
+          btn.onclick = () => {
+            const stu = batch.students.find(s => s.id === btn.dataset.stuFee);
+            if (!stu) return;
+            stu.feeStatus = stu.feeStatus === 'Paid' ? 'Pending' : 'Paid';
+            saveState();
+            toast(`${stu.name}: Fee marked ${stu.feeStatus}`);
+            renderTestsTab(main, batch);
+          };
+        });
+
+        document.querySelectorAll('[data-del-stu]').forEach(btn => {
+          btn.onclick = () => {
+            const stu = batch.students.find(s => s.id === btn.dataset.delStu);
+            if (!stu) return;
+            openConfirmModal(`Remove ${stu.name}?`, 'This deletes the student and their logged test scores.', 'Remove', () => {
+              batch.students = batch.students.filter(s => s.id !== stu.id);
+              batch.tests = (batch.tests || []).filter(t => t.studentId !== stu.id);
+              if (testsStudentFilter === stu.id) testsStudentFilter = 'ALL';
+              saveState();
+              toast('Student removed');
+              renderTestsTab(main, batch);
+            });
+          };
+        });
+
+        document.getElementById('testStuFilter').onchange = (e) => {
+          testsStudentFilter = e.target.value;
+          renderTestsTab(main, batch);
+        };
+        document.getElementById('markingSchemeBtn').onclick = openMarkingSchemeModal;
+        document.getElementById('openTestBuilderBtn').onclick = openTestBuilderModal;
+        document.getElementById('toggleLogTestBtn').onclick = () => {
+          if (!batch.students.length) { toast('Add a student first'); return; }
+          showLogTestPanel = !showLogTestPanel;
+          renderTestsTab(main, batch);
+        };
+
+        const ltForm = document.getElementById('logTestForm');
+        if (ltForm) {
+          ltForm.onsubmit = (e) => {
+            e.preventDefault();
+            const studentId = document.getElementById('ltStu').value;
+            const date = document.getElementById('ltDate').value;
+            const subjectId = document.getElementById('ltSub').value;
+            const topic = document.getElementById('ltTopic').value.trim();
+            const marks = Number(document.getElementById('ltMarks').value);
+            const maxMarks = Math.max(1, Number(document.getElementById('ltMax').value) || 20);
+            const sub = batch.subjects.find(s => s.id === subjectId);
+            if (!studentId || !topic || isNaN(marks)) return;
+            batch.tests = batch.tests || [];
+            batch.tests.push({ id: uid('test'), studentId, date, subjectId, subjectName: sub ? sub.name : 'Subject', topic, marks, maxMarks });
+            saveState();
+            showLogTestPanel = false;
+            toast(`Logged ${marks}/${maxMarks}`);
+            renderTestsTab(main, batch);
+          };
+        }
+
+        document.querySelectorAll('[data-del-test]').forEach(btn => {
+          btn.onclick = () => {
+            batch.tests = (batch.tests || []).filter(t => t.id !== btn.dataset.delTest);
+            saveState();
+            toast('Test deleted');
+            renderTestsTab(main, batch);
+          };
+        });
+
+        bindChartTooltips();
+      }
+
+      function buildTrendSvg(tests, batch) {
+        if (!tests || !tests.length) {
+          return `<div class="h-48 rounded-xl border border-dashed border-slate-200 flex items-center justify-center text-xs text-slate-400">Log a test to see the trend graph</div>`;
+        }
+        const theme = BATCH_THEMES[batch.id] || BATCH_THEMES.batch_c9;
+        const W = 540, H = 195, padL = 36, padR = 20, padT = 18, padB = 26;
+        const iW = W - padL - padR, iH = H - padT - padB;
+
+        const pts = tests.map((t, i) => {
+          const pct = Math.max(0, Math.min(100, Math.round((Number(t.marks) / Math.max(1, Number(t.maxMarks || 20))) * 100)));
+          const x = tests.length === 1 ? padL + iW / 2 : padL + (i / (tests.length - 1)) * iW;
+          const y = padT + iH - (pct / 100) * iH;
+          const stu = batch.students.find(s => s.id === t.studentId);
+          return { x, y, pct, marks: t.marks, maxMarks: t.maxMarks, date: formatShortDate(t.date), topic: t.topic, sub: t.subjectName, stu: stu ? stu.name : '' };
+        });
+
+        const lineD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+        const areaD = pts.length > 1 ? `${lineD} L ${pts[pts.length - 1].x.toFixed(1)} ${(padT + iH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(padT + iH).toFixed(1)} Z` : '';
+        const y80 = padT + iH - 0.8 * iH;
+        const gradId = `g_${batch.id}`;
+
+        return `
+          <svg viewBox="0 0 ${W} ${H}" class="w-full h-48 sm:h-52 overflow-visible select-none">
+            <defs>
+              <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="${theme.accent}" stop-opacity="0.22" />
+                <stop offset="100%" stop-color="${theme.accent}" stop-opacity="0.01" />
+              </linearGradient>
+            </defs>
+            ${[0, 25, 50, 75, 100].map(v => {
+              const y = padT + iH - (v / 100) * iH;
+              return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1" />
+                      <text x="${padL - 7}" y="${y + 3.5}" text-anchor="end" font-size="9.5" fill="#94a3b8">${v}%</text>`;
+            }).join('')}
+            <line x1="${padL}" y1="${y80}" x2="${W - padR}" y2="${y80}" stroke="#10b981" stroke-width="1.25" stroke-dasharray="4 4" />
+            <text x="${W - padR}" y="${y80 - 5}" text-anchor="end" font-size="9" font-weight="700" fill="#059669">80% Target</text>
+            ${areaD ? `<path d="${areaD}" fill="url(#${gradId})" />` : ''}
+            ${pts.length > 1 ? `<path d="${lineD}" fill="none" stroke="${theme.accent}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+            ${pts.map(p => `
+              <g>
+                <circle cx="${p.x}" cy="${p.y}" r="5.5" fill="#fff" stroke="${theme.accent}" stroke-width="2.5" class="cursor-pointer chart-dot"
+                  data-tip-score="${p.marks}/${p.maxMarks} (${p.pct}%)" data-tip-sub="${esc(p.sub)}" data-tip-topic="${esc(p.topic)}" data-tip-stu="${esc(p.stu)}" data-tip-date="${esc(p.date)}" />
+                <text x="${p.x}" y="${H - 6}" text-anchor="middle" font-size="9.5" fill="#64748b">${esc(p.date)}</text>
+              </g>
+            `).join('')}
+          </svg>
+        `;
+      }
+
+      function bindChartTooltips() {
+        const tip = document.getElementById('chartTooltip');
+        const hide = () => { tip.style.opacity = '0'; };
+        document.querySelectorAll('.chart-dot').forEach(dot => {
+          const show = () => {
+            tip.innerHTML = `
+              <div class="font-bold text-white">${dot.dataset.tipScore}</div>
+              <div class="text-slate-300 mt-0.5">${dot.dataset.tipSub}: ${dot.dataset.tipTopic}</div>
+              <div class="text-slate-400 text-[11px] mt-0.5">${dot.dataset.tipStu} · ${dot.dataset.tipDate}</div>
+            `;
+            const rect = dot.getBoundingClientRect();
+            const left = Math.max(12, Math.min(window.innerWidth - 220, rect.left - 95));
+            const top = Math.max(12, rect.top - 72);
+            tip.style.left = `${left}px`;
+            tip.style.top = `${top}px`;
+            tip.style.opacity = '1';
+          };
+          dot.addEventListener('mouseenter', show);
+          dot.addEventListener('click', show);
+          dot.addEventListener('mouseleave', hide);
+        });
+      }
+
+      /* =========================================================
+         MODALS: WRAP UP, PIN DOUBT, EXAM DATE, TEST BUILDER, MARKING SCHEME
+         ========================================================= */
+      function openModal(html) {
+        document.getElementById('modalBox').innerHTML = html;
+        const b = document.getElementById('modalBackdrop');
+        b.classList.remove('hidden');
+        b.classList.add('flex');
+      }
+
+      function closeModal() {
+        const b = document.getElementById('modalBackdrop');
+        b.classList.add('hidden');
+        b.classList.remove('flex');
+      }
+
+      document.getElementById('modalBackdrop').onclick = (e) => {
+        if (e.target.id === 'modalBackdrop') closeModal();
+      };
+
+      // ADD-ON 1: ⚡ WRAP UP CLASS MODAL
+      function openWrapUpModal() {
+        const batch = getActiveBatch();
+        const allCh = [];
+        batch.subjects.forEach(s => s.chapters.forEach(c => allCh.push({ subId: s.id, subName: s.name, ch: c })));
+        const defCh = allCh.find(x => x.ch.status === 'Ongoing') || allCh[0];
+
+        let isMakeup = false;
+        const attMap = {};
+        const hwMap = {};
+        batch.students.forEach(s => { attMap[s.id] = 'Present'; hwMap[s.id] = 'Done'; });
+        let chStatus = defCh ? defCh.ch.status : 'Ongoing';
+
+        openModal(`
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">⚡ Wrap Up Class</h2>
+              <p class="text-xs text-slate-500">${esc(batch.name)} · 30-second post-class checkout</p>
+            </div>
+            <button type="button" id="mClose" class="w-8 h-8 rounded-lg border border-slate-200 text-slate-500 text-xs cursor-pointer">✕</button>
+          </div>
+
+          <form id="wrapUpForm" class="space-y-4">
+            <!-- Regular vs Makeup Toggle -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200">
+              <button type="button" id="wuModeReg" class="py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm cursor-pointer">Regular Class</button>
+              <button type="button" id="wuModeMakeup" class="py-1.5 rounded-lg text-xs font-bold text-slate-500 cursor-pointer">Makeup Class (clears 1 due)</button>
+            </div>
+
+            <!-- Attendance & HW Audit Rows -->
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1.5">Attendance &amp; Homework Audit</label>
+              <div class="space-y-2">
+                ${batch.students.map(stu => `
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs sm:text-sm font-bold text-slate-900">${esc(stu.name)}</span>
+                      <div class="inline-flex rounded-lg border border-slate-200 bg-white overflow-hidden">
+                        <button type="button" data-hw-set="${stu.id}::Done" class="px-2.5 py-1 text-[11px] font-bold bg-emerald-50 text-emerald-700 cursor-pointer">HW Done</button>
+                        <button type="button" data-hw-set="${stu.id}::Missing" class="px-2.5 py-1 text-[11px] font-bold text-slate-500 border-l border-slate-200 cursor-pointer">HW Missing</button>
+                      </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5">
+                      <button type="button" data-att-set="${stu.id}::Present" class="py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-pointer">Present</button>
+                      <button type="button" data-att-set="${stu.id}::Absent" class="py-1 rounded-lg text-[11px] font-bold bg-white text-slate-500 border border-slate-200 cursor-pointer">Absent</button>
+                      <button type="button" data-att-set="${stu.id}::Postponed" class="py-1 rounded-lg text-[11px] font-bold bg-white text-slate-500 border border-slate-200 cursor-pointer">Postponed</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Chapter Taught + Status -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-600 mb-1">Chapter Taught</label>
+                <select id="wuChapter" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold accent-ring">
+                  ${allCh.map(item => `
+                    <option value="${item.subId}::${item.ch.id}" ${defCh && defCh.ch.id === item.ch.id ? 'selected' : ''}>
+                      ${esc(item.subName)} — Ch ${item.ch.num}: ${esc(item.ch.title)}
+                    </option>
+                  `).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Status</label>
+                <select id="wuStatus" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold accent-ring">
+                  <option value="To Do" ${chStatus === 'To Do' ? 'selected' : ''}>To Do</option>
+                  <option value="Ongoing" ${chStatus === 'Ongoing' ? 'selected' : ''}>Ongoing</option>
+                  <option value="Done" ${chStatus === 'Done' ? 'selected' : ''}>Done</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Trap Tag Observed -->
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Trap Tag / Mistake Observed (Optional)</label>
+              <input id="wuTrap" type="text" placeholder="e.g., Flipped sign wrong outside bracket" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm accent-ring" />
+            </div>
+
+            <!-- Next Class Homework -->
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Next Class's Homework</label>
+              <input id="wuHw" type="text" placeholder="e.g., Ex 6.2 Q1–Q6" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm accent-ring" required />
+            </div>
+
+            <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+              <button type="button" id="mCancel" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 text-slate-600 cursor-pointer">Cancel</button>
+              <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold text-white accent-bg shadow-sm cursor-pointer">Save Wrap Up</button>
+            </div>
+          </form>
+        `);
+
+        document.getElementById('mClose').onclick = closeModal;
+        document.getElementById('mCancel').onclick = closeModal;
+
+        const regBtn = document.getElementById('wuModeReg');
+        const mkBtn = document.getElementById('wuModeMakeup');
+        regBtn.onclick = () => {
+          isMakeup = false;
+          regBtn.className = 'py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm cursor-pointer';
+          mkBtn.className = 'py-1.5 rounded-lg text-xs font-bold text-slate-500 cursor-pointer';
+        };
+        mkBtn.onclick = () => {
+          isMakeup = true;
+          mkBtn.className = 'py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm cursor-pointer';
+          regBtn.className = 'py-1.5 rounded-lg text-xs font-bold text-slate-500 cursor-pointer';
+        };
+
+        document.querySelectorAll('[data-att-set]').forEach(btn => {
+          btn.onclick = () => {
+            const [stuId, val] = btn.dataset.attSet.split('::');
+            attMap[stuId] = val;
+            document.querySelectorAll(`[data-att-set^="${stuId}::"]`).forEach(b => {
+              const v = b.dataset.attSet.split('::')[1];
+              if (v === val) {
+                b.className = v === 'Present'
+                  ? 'py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-pointer'
+                  : (v === 'Absent'
+                    ? 'py-1 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200 cursor-pointer'
+                    : 'py-1 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 cursor-pointer');
+              } else {
+                b.className = 'py-1 rounded-lg text-[11px] font-bold bg-white text-slate-500 border border-slate-200 cursor-pointer';
+              }
+            });
+          };
+        });
+
+        document.querySelectorAll('[data-hw-set]').forEach(btn => {
+          btn.onclick = () => {
+            const [stuId, val] = btn.dataset.hwSet.split('::');
+            hwMap[stuId] = val;
+            document.querySelectorAll(`[data-hw-set^="${stuId}::"]`).forEach(b => {
+              const v = b.dataset.hwSet.split('::')[1];
+              if (v === val) {
+                b.className = v === 'Done'
+                  ? 'px-2.5 py-1 text-[11px] font-bold bg-emerald-50 text-emerald-700 cursor-pointer'
+                  : 'px-2.5 py-1 text-[11px] font-bold bg-amber-50 text-amber-700 border-l border-slate-200 cursor-pointer';
+              } else {
+                b.className = 'px-2.5 py-1 text-[11px] font-bold text-slate-500 border-l border-slate-200 cursor-pointer';
+              }
+            });
+          };
+        });
+
+        document.getElementById('wrapUpForm').onsubmit = (e) => {
+          e.preventDefault();
+          const [subId, chId] = document.getElementById('wuChapter').value.split('::');
+          const sub = batch.subjects.find(s => s.id === subId);
+          const ch = sub ? sub.chapters.find(c => c.id === chId) : null;
+          const newStatus = document.getElementById('wuStatus').value;
+          const trap = document.getElementById('wuTrap').value.trim();
+          const nextHw = document.getElementById('wuHw').value.trim();
+
+          if (ch) {
+            ch.status = newStatus;
+            if (trap) {
+              ch.traps = ch.traps || [];
+              ch.traps.push(trap);
+            }
+          }
+
+          let anyPostponed = false;
+          batch.students.forEach(stu => {
+            if (attMap[stu.id] === 'Present') stu.attendanceMonth = (stu.attendanceMonth || 0) + 1;
+            if (attMap[stu.id] === 'Postponed') anyPostponed = true;
+            stu.hwHistory = stu.hwHistory || [];
+            stu.hwHistory.push(hwMap[stu.id]);
+            if (stu.hwHistory.length > 12) stu.hwHistory.shift();
+          });
+
+          if (anyPostponed) batch.makeupCount = (batch.makeupCount || 0) + 1;
+          if (isMakeup) batch.makeupCount = Math.max(0, (batch.makeupCount || 0) - 1);
+
+          batch.wrapUps = batch.wrapUps || [];
+          batch.wrapUps.unshift({
+            id: uid('wu'),
+            date: getTodayISO(),
+            isMakeup,
+            subjectId: subId,
+            subjectName: sub ? sub.name : 'Subject',
+            chapterId: chId,
+            chapterLabel: ch ? `Ch ${ch.num}: ${ch.title}` : 'Class Session',
+            chapterStatus: newStatus,
+            trap,
+            nextHw
+          });
+
+          saveState();
+          closeModal();
+          toast('⚡ Wrap Up saved & Before Class strip updated!');
+          renderAll();
+        };
+      }
+
+      // PIN DOUBT MODAL
+      function openPinDoubtModal() {
+        const batch = getActiveBatch();
+        openModal(`
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200">
+            <h2 class="text-base font-extrabold text-slate-900">📌 Pin a Mid-Class Doubt</h2>
+            <button type="button" id="mClose" class="w-8 h-8 rounded-lg border border-slate-200 text-slate-500 text-xs cursor-pointer">✕</button>
+          </div>
+          <form id="pinDoubtForm" class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Short Doubt Note *</label>
+              <input id="pdText" type="text" placeholder="e.g., Recheck Koshe Dekhi 6.2 Q8 sign flip" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm accent-ring" required />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Subject / Chapter (Optional)</label>
+              <input id="pdSub" type="text" placeholder="e.g., Maths · Ch 6" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm accent-ring" />
+            </div>
+            <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+              <button type="button" id="mCancel" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 text-slate-600 cursor-pointer">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold text-white accent-bg cursor-pointer">Pin to Before Class</button>
+            </div>
+          </form>
+        `);
+        document.getElementById('mClose').onclick = closeModal;
+        document.getElementById('mCancel').onclick = closeModal;
+        document.getElementById('pinDoubtForm').onsubmit = (e) => {
+          e.preventDefault();
+          const text = document.getElementById('pdText').value.trim();
+          if (!text) return;
+          batch.doubts = batch.doubts || [];
+          batch.doubts.unshift({ id: uid('dbt'), text, subject: document.getElementById('pdSub').value.trim() });
+          saveState();
+          closeModal();
+          toast('📌 Doubt pinned to Before Class strip');
+          renderAll();
+        };
+      }
+
+      // EDITABLE EXAM COUNTDOWN MODAL
+      function openExamModal() {
+        const batch = getActiveBatch();
+        openModal(`
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200">
+            <h2 class="text-base font-extrabold text-slate-900">📅 Exam Countdown (${esc(batch.name)})</h2>
+            <button type="button" id="mClose" class="w-8 h-8 rounded-lg border border-slate-200 text-slate-500 text-xs cursor-pointer">✕</button>
+          </div>
+          <form id="examForm" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Exam Name</label>
+              <input id="exName" type="text" value="${esc(batch.exam ? batch.exam.name : '')}" placeholder="e.g., 1st Summative, Half-Yearly" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm accent-ring" required />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Exam Start Date</label>
+              <input id="exDate" type="date" value="${esc(batch.exam ? batch.exam.date : '')}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm accent-ring" required />
+            </div>
+            <div class="flex justify-between items-center pt-3 border-t border-slate-200">
+              <button type="button" id="exClear" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">Clear Date</button>
+              <div class="flex gap-2">
+                <button type="button" id="mCancel" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 text-slate-600 cursor-pointer">Cancel</button>
+                <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold text-white accent-bg cursor-pointer">Save</button>
+              </div>
+            </div>
+          </form>
+        `);
+        document.getElementById('mClose').onclick = closeModal;
+        document.getElementById('mCancel').onclick = closeModal;
+        document.getElementById('exClear').onclick = () => {
+          batch.exam = null;
+          saveState();
+          closeModal();
+          renderAll();
+        };
+        document.getElementById('examForm').onsubmit = (e) => {
+          e.preventDefault();
+          batch.exam = { name: document.getElementById('exName').value.trim(), date: document.getElementById('exDate').value };
+          saveState();
+          closeModal();
+          toast('📅 Exam date updated');
+          renderAll();
+        };
+      }
+
+      // ADD-ON 5: 📝 20-MARK TEST BUILDER POP-UP
+      function openTestBuilderModal() {
+        const batch = getActiveBatch();
+        const allCh = [];
+        batch.subjects.forEach(s => s.chapters.forEach(c => allCh.push({ subId: s.id, subName: s.name, ch: c })));
+        let selectedKey = (allCh.find(x => x.ch.status === 'Ongoing') || allCh[0]);
+        let selectedVal = selectedKey ? `${selectedKey.subId}::${selectedKey.ch.id}` : '';
+        let includeCaseStudy = batch.board === 'CBSE';
+        let chosenTraps = [];
+
+        function pickOldTraps(excludeChId) {
+          const pool = [];
+          batch.subjects.forEach(s => {
+            s.chapters.forEach(c => {
+              if (c.id !== excludeChId && Array.isArray(c.traps)) {
+                c.traps.forEach(t => pool.push({ trap: t, label: `${s.name} Ch ${c.num}` }));
+              }
+            });
+          });
+          const shuffled = [...pool].sort(() => Math.random() - 0.5);
+          return shuffled.slice(0, 2);
+        }
+
+        function renderBuilderContent() {
+          const [subId, chId] = selectedVal.split('::');
+          const sub = batch.subjects.find(s => s.id === subId);
+          const ch = sub ? sub.chapters.find(c => c.id === chId) : null;
+          if (chosenTraps.length === 0) chosenTraps = pickOldTraps(chId);
+
+          const isCbse = batch.board === 'CBSE';
+          const currentBlocks = isCbse
+            ? (includeCaseStudy
+              ? [
+                  'Section A: 4 × 1M MCQs / Direct Checks = 4 Marks',
+                  'Section B: 2 × 2M Short Step-Marked Questions = 4 Marks',
+                  'Section C: 2 × 2M Reasoning / Numericals (or 1×4M) = 4 Marks',
+                  'Section D: 1 × 4M Case Study (1 + 1 + 2 with internal OR) = 4 Marks'
+                ]
+              : [
+                  'Section A: 4 × 1M MCQs / Direct Checks = 4 Marks',
+                  'Section B: 3 × 2M Short Questions = 6 Marks',
+                  'Section C: 2 × 3M Long Step-Marked Questions = 6 Marks'
+                ])
+            : [
+                'Section A: 4 × 1M Very Short Answers (VSA) = 4 Marks',
+                'Section B: 3 × 2M Short Answers (Definition + Example / Steps) = 6 Marks',
+                'Section C: 2 × 3M Long Step-Marked Sums / Diagram Qs = 6 Marks'
+              ];
+
+          const plainText = [
+            `20-MARK WEEKLY TEST BLUEPRINT — ${batch.name}`,
+            `Current Chapter (16M): ${sub ? sub.name : ''} — ${ch ? `Ch ${ch.num}: ${ch.title}` : ''}`,
+            '',
+            '--- 80% CURRENT CHAPTER (16 MARKS) ---',
+            ...currentBlocks.map(b => `• ${b}`),
+            '',
+            '--- 20% OLD-STUFF REVISION SLICE (4 MARKS) ---',
+            ...(chosenTraps.length
+              ? chosenTraps.map((t, i) => `• Q${i + 1} [2M] (${t.label}): Test trap — "${t.trap}"`)
+              : ['• 2 × 2M Revision questions from previously completed chapters'])
+          ].join('\n');
+
+          openModal(`
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200">
+              <div>
+                <h2 class="text-base font-extrabold text-slate-900">📝 20-Mark Test Builder</h2>
+                <p class="text-xs text-slate-500">80% Current Chapter (16M) + 20% Old-Stuff Traps (4M)</p>
+              </div>
+              <button type="button" id="mClose" class="w-8 h-8 rounded-lg border border-slate-200 text-slate-500 text-xs cursor-pointer">✕</button>
+            </div>
+
+            <div class="space-y-4">
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <select id="tbChapter" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold accent-ring">
+                  ${allCh.map(item => `
+                    <option value="${item.subId}::${item.ch.id}" ${selectedVal === `${item.subId}::${item.ch.id}` ? 'selected' : ''}>
+                      ${esc(item.subName)} — Ch ${item.ch.num}: ${esc(item.ch.title)}
+                    </option>
+                  `).join('')}
+                </select>
+                ${isCbse ? `
+                  <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold cursor-pointer shrink-0">
+                    <input id="tbCaseStudy" type="checkbox" class="prep-check" ${includeCaseStudy ? 'checked' : ''} />
+                    <span>4M Case Study</span>
+                  </label>
+                ` : ''}
+              </div>
+
+              <!-- Printable Blueprint Area -->
+              <div id="printBlueprintArea" class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                <div class="border-b border-slate-200 pb-2">
+                  <div class="text-xs font-extrabold uppercase tracking-wider accent-text">${esc(batch.name)} · 20-Mark Weekly Test</div>
+                  <div class="text-sm font-bold text-slate-900 mt-0.5">${sub ? esc(sub.name) : ''} — ${ch ? `Ch ${ch.num}: ${esc(ch.title)}` : ''}</div>
+                </div>
+
+                <div>
+                  <div class="text-xs font-extrabold text-slate-700 mb-1.5">Part 1: Current Chapter (16 Marks)</div>
+                  <ul class="space-y-1 text-xs text-slate-700 list-disc pl-4">
+                    ${currentBlocks.map(b => `<li>${esc(b)}</li>`).join('')}
+                  </ul>
+                </div>
+
+                <div class="pt-2 border-t border-slate-200">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-extrabold text-amber-800">Part 2: 20% Old-Stuff Revision (4 Marks)</span>
+                    <button type="button" id="tbReshuffle" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-900 hover:bg-amber-200 cursor-pointer">
+                      🎲 Reshuffle Traps
+                    </button>
+                  </div>
+                  ${chosenTraps.length ? `
+                    <ul class="space-y-1.5 text-xs text-slate-800">
+                      ${chosenTraps.map((t, i) => `
+                        <li class="p-2 rounded-lg bg-amber-50/80 border border-amber-200/80">
+                          <span class="font-bold text-amber-800">[2M · ${esc(t.label)}]</span> ${esc(t.trap)}
+                        </li>
+                      `).join('')}
+                    </ul>
+                  ` : `<p class="text-xs text-slate-500">Add Trap Tags to other chapters in Syllabus to auto-pull revision traps here.</p>`}
+                </div>
+              </div>
+
+              <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+                <button type="button" id="tbPrint" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer">🖨️ Print</button>
+                <button type="button" id="tbCopy" class="px-4 py-2 rounded-xl text-xs font-bold text-white accent-bg cursor-pointer">📋 Copy Blueprint</button>
+              </div>
+            </div>
+          `);
+
+          document.getElementById('mClose').onclick = closeModal;
+          document.getElementById('tbChapter').onchange = (e) => {
+            selectedVal = e.target.value;
+            chosenTraps = pickOldTraps(selectedVal.split('::')[1]);
+            renderBuilderContent();
+          };
+          const cs = document.getElementById('tbCaseStudy');
+          if (cs) cs.onchange = () => { includeCaseStudy = cs.checked; renderBuilderContent(); };
+          document.getElementById('tbReshuffle').onclick = () => {
+            chosenTraps = pickOldTraps(selectedVal.split('::')[1]);
+            renderBuilderContent();
+          };
+          document.getElementById('tbPrint').onclick = () => window.print();
+          document.getElementById('tbCopy').onclick = () => copyPlainText(plainText, '📋 Blueprint copied!');
+        }
+
+        renderBuilderContent();
+      }
+
+      // ADD-ON 6: ❓ POCKET MARKING-SCHEME POP-UP
+      function openMarkingSchemeModal() {
+        let tab = getActiveBatch().board === 'WBBSE' ? 'WBBSE' : 'CBSE';
+
+        function renderScheme() {
+          openModal(`
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200">
+              <div>
+                <h2 class="text-base font-extrabold text-slate-900">❓ Pocket Marking-Scheme</h2>
+                <p class="text-xs text-slate-500">Quick grading reference for weekly tests</p>
+              </div>
+              <button type="button" id="mClose" class="w-8 h-8 rounded-lg border border-slate-200 text-slate-500 text-xs cursor-pointer">✕</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200 mb-4">
+              <button type="button" id="msCbse" class="py-1.5 rounded-lg text-xs font-bold cursor-pointer ${tab === 'CBSE' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">CBSE Class 9</button>
+              <button type="button" id="msWbbse" class="py-1.5 rounded-lg text-xs font-bold cursor-pointer ${tab === 'WBBSE' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">WBBSE Class 7</button>
+            </div>
+
+            ${tab === 'CBSE' ? `
+              <div class="space-y-3 text-xs text-slate-700">
+                <table class="w-full border-collapse border border-slate-200">
+                  <thead>
+                    <tr class="bg-slate-50 text-slate-600"><th class="p-2 border border-slate-200 text-left">Marks</th><th class="p-2 border border-slate-200 text-left">Expected Length &amp; Value Points</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="p-2 border border-slate-200 font-bold">1M</td><td class="p-2 border border-slate-200">1 word / 1 crisp sentence (direct check).</td></tr>
+                    <tr><td class="p-2 border border-slate-200 font-bold">2M</td><td class="p-2 border border-slate-200">30–50 words · 2 distinct value points (or def + example).</td></tr>
+                    <tr><td class="p-2 border border-slate-200 font-bold">3M</td><td class="p-2 border border-slate-200">50–80 words · 3 numbered points + small diagram/equation.</td></tr>
+                    <tr><td class="p-2 border border-slate-200 font-bold">5M</td><td class="p-2 border border-slate-200">80–120 words · Sub-parts (2+2+1 / 3+2) + labeled diagram.</td></tr>
+                  </tbody>
+                </table>
+                <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200">
+                  <div class="font-bold text-indigo-900 mb-1">Step-Marking &amp; Case Study (1 + 1 + 2)</div>
+                  <ul class="list-disc pl-4 space-y-1 text-indigo-950">
+                    <li><strong>Numericals:</strong> Given (SI conversion) → Formula → Substitution → Answer with Unit.</li>
+                    <li><strong>Geometry:</strong> Bracketed reasons mandatory (e.g., <em>vertically opposite angles</em>).</li>
+                    <li><strong>Case Study (4M):</strong> Part (i) 1M + Part (ii) 1M + Part (iii) 2M with internal OR choice.</li>
+                  </ul>
+                </div>
+              </div>
+            ` : `
+              <div class="space-y-3 text-xs text-slate-700">
+                <table class="w-full border-collapse border border-slate-200">
+                  <thead>
+                    <tr class="bg-slate-50 text-slate-600"><th class="p-2 border border-slate-200 text-left">Marks</th><th class="p-2 border border-slate-200 text-left">Expected Length &amp; Value Points</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="p-2 border border-slate-200 font-bold">1M</td><td class="p-2 border border-slate-200">1 word or 1 crisp sentence.</td></tr>
+                    <tr><td class="p-2 border border-slate-200 font-bold">2M</td><td class="p-2 border border-slate-200">2–4 lines · 2 clear points or definition + example.</td></tr>
+                    <tr><td class="p-2 border border-slate-200 font-bold">3M</td><td class="p-2 border border-slate-200">5–7 lines · Often split as 1+2 or 1.5+1.5.</td></tr>
+                    <tr><td class="p-2 border border-slate-200 font-bold">5M</td><td class="p-2 border border-slate-200">½ to ¾ page · Side-headings + neat pencil diagram.</td></tr>
+                  </tbody>
+                </table>
+                <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                  <div class="font-bold text-emerald-900 mb-1">WBBSE Maths &amp; Geography Tips</div>
+                  <ul class="list-disc pl-4 space-y-1 text-emerald-950">
+                    <li><strong>Maths Word Problems:</strong> Always finish with a 1-line concluding sentence + units.</li>
+                    <li><strong>Geography:</strong> Use bold/underlined side-headings + a 30-second pencil box diagram to secure full 3/3 or 5/5.</li>
+                  </ul>
+                </div>
+              </div>
+            `}
+          `);
+
+          document.getElementById('mClose').onclick = closeModal;
+          document.getElementById('msCbse').onclick = () => { tab = 'CBSE'; renderScheme(); };
+          document.getElementById('msWbbse').onclick = () => { tab = 'WBBSE'; renderScheme(); };
+        }
+        renderScheme();
+      }
+
+      // CUSTOM CONFIRMATION MODAL
+      function openConfirmModal(title, desc, label, onConfirm) {
+        openModal(`
+          <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-200">
+            <h2 class="text-base font-extrabold text-slate-900">${esc(title)}</h2>
+            <button type="button" id="mClose" class="w-8 h-8 rounded-lg border border-slate-200 text-slate-500 text-xs cursor-pointer">✕</button>
+          </div>
+          <p class="text-sm text-slate-600 mb-5">${esc(desc)}</p>
+          <div class="flex justify-end gap-2">
+            <button type="button" id="mCancel" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 text-slate-600 cursor-pointer">Cancel</button>
+            <button type="button" id="mOk" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 cursor-pointer">${esc(label)}</button>
+          </div>
+        `);
+        document.getElementById('mClose').onclick = closeModal;
+        document.getElementById('mCancel').onclick = closeModal;
+        document.getElementById('mOk').onclick = () => { closeModal(); onConfirm(); };
+      }
+
+      /* =========================================================
+         MAIN RENDER & GLOBAL EVENTS
+         ========================================================= */
+      function renderAll() {
+        renderHeaderAndNav();
+        const batch = getActiveBatch();
+        const main = document.getElementById('appMain');
+        if (state.activeTab === 'today') renderTodayTab(main, batch);
+        else if (state.activeTab === 'syllabus') renderSyllabusTab(main, batch);
+        else if (state.activeTab === 'tests') renderTestsTab(main, batch);
+      }
+
+      document.getElementById('openWrapUpBtn').onclick = openWrapUpModal;
+      document.getElementById('pinDoubtBtn').onclick = openPinDoubtModal;
+      document.getElementById('examCountdownBtn').onclick = openExamModal;
+
+      // ADD-ON 7: 1-CLICK BACKUP & RESTORE
+      document.getElementById('exportBackupBtn').onclick = () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `tutor-os-backup-${getTodayISO()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        toast('💾 Backup exported (.json)');
+      };
+
+      document.getElementById('restoreBackupBtn').onclick = () => {
+        document.getElementById('restoreFileInput').click();
+      };
+
+      document.getElementById('restoreFileInput').onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed || !Array.isArray(parsed.batches)) throw new Error('Invalid');
+            state = parsed;
+            saveState();
+            toast('✅ Backup restored!');
+            renderAll();
+          } catch (err) {
+            toast('⚠️ Invalid backup JSON file');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      };
+
+      document.getElementById('resetDemoBtn').onclick = () => {
+        openConfirmModal('Reset Demo Data?', 'This restores the default Class 9 CBSE and Class 7 WBBSE sample records.', 'Reset Data', () => {
+          state = buildDefaultState();
+          saveState();
+          toast('↺ Demo data restored');
+          renderAll();
+        });
+      };
+
+      // Boot
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
